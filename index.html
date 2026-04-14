@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Қазақтың Қанышы - Танымдық Портал</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #08121c; /* Deep Blue background */
+            --card-bg: #0f1c2a;
+            --accent-gold: #c5a059;
+            --accent-gold-bright: #f1d299;
+            --text-light: #e8e6e3;
+            --text-dim: #a8a095;
+            --transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            font-family: 'Montserrat', sans-serif;
+            overflow-x: hidden;
+            position: relative;
+            padding-bottom: 70px;
+        }
+
+        /* --- BACKGROUND PARTICLES & FLOATING WORDS --- */
+        #particles-js {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            opacity: 0.15;
+            filter: blur(1px);
+            animation: float 25s infinite linear;
+            pointer-events: none;
+        }
+
+        .floating-word {
+            position: absolute;
+            color: var(--accent-gold);
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            white-space: nowrap;
+            cursor: pointer;
+            z-index: 100;
+            opacity: 0;
+            animation: floatWord 30s infinite linear;
+            transition: color 0.3s ease, transform 0.3s ease;
+            user-select: none;
+            pointer-events: auto;
+        }
+
+        .floating-word:hover {
+            color: var(--accent-gold-bright);
+            transform: scale(1.2) !important;
+            text-shadow: 0 0 15px var(--accent-gold);
+        }
+
+        @keyframes float {
+            0% { transform: translateY(110vh) translateX(0); opacity: 0; }
+            10% { opacity: 0.2; }
+            90% { opacity: 0.2; }
+            100% { transform: translateY(-10vh) translateX(50px); opacity: 0; }
+        }
+
+        @keyframes floatWord {
+            0% { transform: translateY(105vh) translateX(0); opacity: 0; }
+            5% { opacity: 0.4; }
+            50% { transform: translateY(50vh) translateX(30px); opacity: 0.5; }
+            95% { opacity: 0.4; }
+            100% { transform: translateY(-10vh) translateX(-20px); opacity: 0; }
+        }
+
+        /* --- DYNAMIC SENTENCE POPUP --- */
+        #sentence-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Playfair Display', serif;
+            font-size: 36px;
+            color: var(--accent-gold-bright);
+            text-align: center;
+            z-index: 2000;
+            pointer-events: none;
+            text-shadow: 0 0 20px rgba(197, 160, 89, 0.5);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            background: rgba(8, 18, 28, 0.85);
+            padding: 25px 50px;
+            border-radius: 50px;
+            border: 1px solid var(--accent-gold);
+        }
+
+        /* --- NAVIGATION TABS --- */
+        .top-navbar {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            background: rgba(8, 18, 28, 0.95);
+            backdrop-filter: blur(15px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(197, 160, 89, 0.3);
+            display: flex;
+            justify-content: center;
+            padding: 20px 0;
+        }
+
+        .nav-tab {
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 0 25px;
+            padding: 10px 0;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            font-size: 13px;
+        }
+
+        .nav-tab.active { color: var(--accent-gold); }
+        .nav-tab::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: var(--accent-gold);
+            transition: var(--transition);
+            transform: translateX(-50%);
+        }
+        .nav-tab.active::after { width: 100%; }
+
+        /* --- SECTIONS --- */
+        .page-section {
+            display: none;
+            min-height: calc(100vh - 140px);
+            padding: 40px 5% 60px;
+            max-width: 1300px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 5;
+        }
+        .page-section.active {
+            display: block;
+            animation: fadeIn 0.8s ease forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- HOME SECTION --- */
+        .hero-container {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: center;
+            gap: 60px;
+            margin-top: 60px;
+            text-align: left;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cinematic-image-container {
+            flex: 1;
+            max-width: 600px;
+            border: 1px solid var(--accent-gold);
+            padding: 12px;
+            background: rgba(197, 160, 89, 0.05);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+            z-index: 10;
+        }
+
+        .cinematic-image-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+            filter: contrast(1.05);
+        }
+
+        .hero-quote {
+            flex: 1.2;
+            z-index: 10;
+        }
+
+        .hero-quote blockquote {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            line-height: 1.4;
+            font-style: italic;
+            margin-bottom: 25px;
+            color: var(--text-light);
+            border-left: 4px solid var(--accent-gold);
+            padding-left: 30px;
+        }
+
+        .hero-quote cite {
+            display: block;
+            font-size: 22px;
+            color: var(--accent-gold);
+            font-weight: 600;
+            padding-left: 35px;
+        }
+
+        /* --- GLOBAL TICKER --- */
+        .ticker-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #04090f;
+            border-top: 1px solid var(--accent-gold);
+            padding: 15px 0;
+            overflow: hidden;
+            white-space: nowrap;
+            z-index: 2000;
+        }
+
+        .ticker-text {
+            display: inline-block;
+            animation: tickerScroll 60s linear infinite;
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            color: var(--accent-gold);
+            opacity: 0.9;
+        }
+
+        @keyframes tickerScroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* --- LITERARY CONTENT (FULL TEXT) --- */
+        .literary-content {
+            background: var(--card-bg);
+            padding: 60px;
+            border: 1px solid rgba(197, 160, 89, 0.1);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        .full-text {
+            font-size: 18px;
+            line-height: 1.9;
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: justify;
+            color: var(--text-light);
+        }
+        .full-text p { margin-bottom: 30px; text-indent: 40px; }
+
+        /* --- ACCORDION PANEL (TASKS) --- */
+        .accordion-wrapper {
+            display: flex;
+            width: 100%;
+            height: 600px;
+            gap: 15px;
+            overflow: hidden;
+        }
+
+        .panel {
+            flex: 1;
+            background: var(--card-bg);
+            border: 1px solid rgba(197, 160, 89, 0.3);
+            display: flex;
+            position: relative;
+            cursor: pointer;
+            transition: var(--transition);
+            min-width: 65px;
+        }
+
+        .panel.active {
+            flex: 15;
+            cursor: default;
+            border-color: var(--accent-gold);
+            background: rgba(197, 160, 89, 0.05);
+        }
+
+        .panel-title {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 10px;
+            background: rgba(197, 160, 89, 0.1);
+            color: var(--accent-gold);
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            white-space: nowrap;
+        }
+
+        .panel.active .panel-title { background: var(--accent-gold); color: #000; }
+
+        .panel-content {
+            flex: 1;
+            padding: 40px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease;
+            min-width: 450px;
+            overflow-y: auto;
+        }
+
+        .panel.active .panel-content { opacity: 1; visibility: visible; }
+
+        .task-input {
+            width: 100%;
+            height: 250px;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(197, 160, 89, 0.3);
+            color: white;
+            padding: 20px;
+            font-family: inherit;
+            resize: none;
+            margin-top: 20px;
+        }
+
+        /* --- ARENA --- */
+        .arena-grid-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .category-headers {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 10px;
+        }
+
+        .cat-title {
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            color: var(--accent-gold);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 18px;
+            border-bottom: 2px solid var(--accent-gold);
+            padding-bottom: 10px;
+        }
+
+        .jeopardy-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .grid-item {
+            background: var(--card-bg);
+            border: 1px solid rgba(197, 160, 89, 0.4);
+            height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .grid-item:hover {
+            background: rgba(197, 160, 89, 0.2);
+            transform: scale(1.05);
+            border-color: var(--accent-gold-bright);
+        }
+
+        .grid-item .points {
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--accent-gold);
+        }
+
+        /* --- MODAL --- */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.97);
+            z-index: 3000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            border: 1px solid var(--accent-gold);
+            padding: 50px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+        }
+
+        .close-btn { position: absolute; top: 15px; right: 20px; font-size: 30px; cursor: pointer; }
+
+        @media (max-width: 1100px) {
+            .hero-container { flex-direction: column; text-align: center; gap: 30px; }
+            .hero-quote blockquote { font-size: 24px; padding-left: 0; border-left: none; }
+            .hero-quote cite { padding-left: 0; }
+            .cinematic-image-container { max-width: 95%; }
+            .accordion-wrapper { flex-direction: column; height: auto; }
+            .panel { height: 65px; min-width: 0; }
+            .panel.active { height: 500px; }
+            .panel-title { writing-mode: horizontal-tb; transform: none; width: 100%; height: 65px; }
+            .category-headers, .jeopardy-grid { grid-template-columns: repeat(2, 1fr); }
+            .cat-title:nth-child(n+3) { margin-top: 20px; }
+            #sentence-popup { font-size: 24px; width: 90%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- PARTICLES & WORDS LAYER -->
+    <div id="particles-js"></div>
+    <div id="sentence-popup"></div>
+
+    <nav class="top-navbar">
+        <button class="nav-tab active" onclick="switchTab('home')">Басты бет</button>
+        <button class="nav-tab" onclick="switchTab('text')">Шығарма</button>
+        <button class="nav-tab" onclick="switchTab('tasks')">Тапсырмалар</button>
+        <button class="nav-tab" onclick="switchTab('arena')">Зияткерлік алаңы</button>
+    </nav>
+
+    <!-- GLOBAL TICKER FIXED TO BOTTOM -->
+    <div class="ticker-container">
+        <div class="ticker-text">
+            Геология институты ғана емес, КСРО Ғылым академиясы Қазақ филиалының жетекшілігі де сізге жүктеледі... &nbsp;&nbsp; | &nbsp;&nbsp; 
+            Сәтбаевтың сөзі үнсіз тынған мәжіліс залына самал желпіп, тымырсық ауаны жаңалағандай әсер етті... &nbsp;&nbsp; | &nbsp;&nbsp;
+            Ақыл-ойды, қайрат-жігерді майданға қолғабыс етер нақты ізденіске жұмсау шарт... &nbsp;&nbsp; | &nbsp;&nbsp;
+            Жұмысқа ынтасы бар адамдар осылай істеуі керек! &nbsp;&nbsp; | &nbsp;&nbsp;
+            Геология институты ғана емес, КСРО Ғылым академиясы Қазақ филиалының жетекшілігі де сізге жүктеледі...
+        </div>
+    </div>
+
+    <!-- SECTION: HOME -->
+    <section id="home" class="page-section active">
+        <div class="hero-container">
+            <div class="cinematic-image-container">
+                <img src="https://el.kz/storage/storage/element/2020/01/20/mainphoto/1978/1200x700_OYOyRCLXxY7lIi5fKGqh8Ztv1z98veDyya5M8Blf.png" alt="Қаныш Сәтбаев">
+            </div>
+            <div class="hero-quote">
+                <blockquote>
+                    «Қаныш Сәтбаев – халқының ұлы баласы, кемеңгер ғалым, белгілі инженер. Қанекенің өмірлік жолы өз елін жақсы көрудің және ынтамен беріліп қызмет етудің үлгісі болды»
+                </blockquote>
+                <cite>— Мұхтар Әуезов</cite>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION: TEXT (FULL UNABRIDGED VERSION) -->
+    <section id="text" class="page-section">
+        <div class="literary-content">
+            <div style="text-align: center; margin-bottom: 50px;">
+                <h1 style="font-family: 'Playfair Display', serif; color: var(--accent-gold); font-size: 42px;">Қазақтың Қанышы</h1>
+                <p style="letter-spacing: 5px; color: var(--text-dim); text-transform: uppercase;">Медеу Сәрсеке</p>
+                <p style="font-size: 14px; margin-top: 10px; color: var(--accent-gold);">Деректі ғұмырнама-романнан үзінді (толық нұсқа)</p>
+            </div>
+            <div class="full-text">
+                <p>Сәтбаевтар отбасы Алматыға шілденің біріне қараған түнде жетті. Жолшыбай жол тауқыметін едәуір шекті. Әсіресе жол үстінде көргендері көңілдерін ерекше түршіктірген: дүйім ел жаппай тік көтеріліп әлдеқайда ауып бара жатқандай, ерсілі-қарсылы шұбырған жұрттан бекеттерде ине шаншар орын жоқ; вагон ішінде де иін тірескен халық; поездар кестесі шымшытырық шатасып кеткен...</p>
+                
+                <p>Келген күні-ақ Қаныш Имантайұлын Қазақстан КП Орталық Комитетінің хатшысы Ғабдолла Бұзырбаев шақырды. – Геология институты ғана емес, КСРО Ғылым академиясы Қазақ филиалының жетекшілігі де сізге жүктеледі, – деген-ді ол. – Иә, иә, таңданбаңыз. Жағдай солай. Ресми бастығыңыз – академик Григорьев. Иосиф Федорович Мәскеуде тұрады, бұл жақтағы жұмысқа ол кісі араласпайды, астанадағы шаруаларды қозғаушы ғана...</p>
+                
+                <p>Бәлкім, өзге жағдайда Қаныш Имантайұлы бұл қызметтен үзілді-кесілді бас тартар еді. Алайда мынадай дүрбелең уақытта «жоқ» деуге дәті жетпеді. Осы істі міндеттеп отырған хатшының өзі кеше ғана филиал төрағасының орынбасары болатын. Бұрынғы хатшы-идеолог өткен түнде майданға жүріп кетіпті, ал Бұзырбаев соның орнына тағайындалды (Бұл азамат сол жылдың желтоқсан айында ұшақ апатынан опат болған).</p>
+                
+                <p>Осыдан бір жыл бұрын филиал жұмысын академияның төралқасы мен Қазақстан КП Орталық Комитетінің біріккен комиссиясы тексеріп, қанағаттанғысыз деген тұжырым жасаған: негізгі зерттеу тақырыптары бойынша жоспар орындалмаған; өнеркәсіп, ауыл шаруашылық ұжымдарымен байланыс мүлдем әлсіз; ұлттық ғылыми кадрларды тәрбиелеуге көңіл бөлінбеген, аспирантурада оқитын 22 адамның екеуі ғана қазақ; қысқасы, филиал республикадағы ғылыми ойдың жетекші орталығы бола алмай отыр... Геология секторының жұмысы да мәз емес. Мысалы, тақтатастарды отынға пайдалануды зерттеуді бастадық деп жалған мәлімет берген. Шындығында, бұл жұмыс әлі күнге дейін қолға алынбаған, сол үшін сатып алынған жабдықтар қар астында шіріп жатыр...</p>
+                
+                <p>«Қ.И. Сәтбаевты тұңғыш рет 1940 жылы, филиал басшыларының есебі талқыланған үкімет мәжілісінде көрдім, – депті ҰҒА академигі Н.В. ПАВЛОВ. – Филиал төралқасының бастығы, академик А.Д. Архангельский 1939 жылы кенеттен қайтыс болғаннан бері біздің жағдайымыз ауырлай түсті... Зиялы жетекшіге жарымай қойдық. КСРО ҒА-сынан жұмысымызды тексере келген комиссияларда есеп жоқ, соның бәрі де қожыраған жұмысымызды көрсетіп хаттама жасайды да, кері қайтады. Ал тірлігіміз өзгермейді...</p>
+                
+                <p>Қатардағы қызметкерлер суға батуға айналған кемеден қашқан жолаушылардай жан-жаққа тарай бастаған-ды. Үкімет шұғыл шара қолданбаса, жағдайымыз мүшкіл болатын. Филиалдың кезекті ғылыми хатшысының жұмыс жайын жақсы етіп көрсетуге тырысқан ұзақ-сонар баяндамасынан соң қосымша есеп жасау үшін сөз Қ.И. Сәтбаевқа берілді. Саңқылдаған ашық дауыспен ол филиалда етек алған тәртіпсіздіктер мен самарқаулық жайында айта бастады. Сыны аяусыз қатты болды, бірақ әділ еді: ҚазФАН-ның залда отырған қызметкерлері өздерінің бақталастық етек алып, өсек-аяң кеулеген жағдайда жұмыс істегеніне, соған ұзақ мезгіл төзгеніне ұялғандай төмен қарасты; Сәтбаевтың сөзі үнсіз тынған мәжіліс залына самал желпіп, тымырсық ауаны жаңалағандай әсер етті: жұрт сергіп, көңілдене бастады... Қосымша баяндамашы филиалдың қажет екендігін, Қазақстан ғылымының жетекші орталығы болу міндетін баса ескертіп: «Бірақ бұл үшін, – деді ол, – сіздерге іскер де зиялы басшылар керек. Филиалды білікті кадрлармен толықтырып, ұйымдастыру шараларын жасау қажет...»</p>
+                
+                <p>Қазақ КСР Совнаркомы сол мәжілісте-ақ филиал басшыларын түгел дерлік жаңалаған: төралқа бастығының орынбасары болып тарих ғылымының кандидаты, соған дейін Қазақстан КП(б) Орталық Комитеті идеология хатшысының көмекшісі міндетін атқарған Ғ.О. Бұзырбаев тағайындалған-ды; ал жанама сарапшы ретінде комиссияға қатысқан инженер Сәтбаев филиалдың ғылыми кеңесіне мүше болып қайтадан сайланған...</p>
+                
+                <p>Арада жыл өткен жоқ, өзі аяусыз сынап, олқылықты тез арада түзеуді талап кеткен қосымша баяндамашыға филиал жетекшілігі жүктеліп отыр. Рас, былтырдан бері біраз жұмыстардың басы қарайыпты. Кейбіріне өзінің де қатысы болды. Бірақ басқарушы кеңестің жаңа құрамы көп іске белсенді түрде араласа алмаған. Ғылыми жұмысты қайыра ұйымдастыру, қайсыбірін тыңнан бастау – қашанда күрделі іс. Шынтуайтын айтқанда, қисапсыз қажыр-қайрат, тынымсыз еңбек керек! Ал қазір соғыс тауқыметіне байланысты бүкіл жұмысты майдан талабына орай шұғыл өзгерту қажет. Зерттеуге ұзақ мерзім тілейтін ізденістерді тоқтата тұрып, қажет болса ғылыми-теориялық жұмыстармен шұғылдануды да бейбіт күндерге ысырып, ақыл-ойды, қайрат-жігерді майданға қолғабыс етер нақты ізденіске жұмсау шарт. «Мысалы, ботаника секторы іргелі зерттеулерін азайтып, дәрі-дәрмек жасалатын өсімдіктерге көбірек көңіл аударса, – деген-ді Қаныш Имантайұлы өзі өткізген алғашқы мәжілісті қорытындылағанда. – Агротехниктер республика жерінің топырақ картасын тездетіп әзірлесін. Өйткені келесі көктемде астық егілетін жер көлемі бірнеше есе ұлғаяды. Ал зоологтар таяу күндерде үкіметке терісі қымбат аңдарды немесе тамаққа жарамды түз тағыларын аулайтын аймақты нұсқаған нақты ұсыныс берсін!..»</p>
+                
+                <p>«Қаныш Имантайұлына мен кездейсоқ жағдайда жолықтым, – деп сыр шертіпті тағы бір қазақстандық академик И.Г. ГАЛУЗО. – Екеуіміз азық-түлік дүкенінде кезіктік. Кезекте тұр едім, бейтаныс қазақ азаматы менен бір нәрсе туралы түсінік сұрады. Нақты не жайында екені есімде жоқ, алматылық емесін бірден аңдадым. ...Зоолог екенімді білген соң ол ерекше ілтипат білдіріп: «Бәрекелді, мұныңыз тіпті жақсы болды!..» деп жымиды. Сонсоң зоология саласынан әрнені сұрай бастады: Қазақстанда аңның қандай түрі кәсіпке пайдалы, олар қалай бағаланады, дүниежүзілік жәрмеңкеге шығарарлық қымбат аңдар бар ма, балық кәсіпшілігі қандай жағдайда?.. Геологтың өз кәсібіне қажеті шамалы ілімге осыншама ден қойып, ықылас білдіргеніне таңданғаным сонша, келесі күні аса білімдар кен барлаушыға кездейсоқ кезіккенім жайында әріптестеріме сүйсіне әңгімелеп едім, бір жолдас: «Сірә, ол кісіңіз – біздің филиалды басқаруға шақырылған геолог Сәтбаев болар», – деді...</p>
+                
+                <p>Бірнеше күннен соң филиал жетекшісісінің кабинетіне шақырылдым. Бұл жолы ұзақ әңгімелестік. Қаныш Имантайұлы зоология ғылымдарының түрлі саласына ынтызарлық білдіріп, әр алуан мағлұмат сұрады. Паразитолог екенімді білген соң әңгімеміз бұрынғыдан да қыза түссін... Содан бір күні ол КазФАН-да жұмыс істейтін зоолог, ботаниктердің үлкен тобымен қайыра кездесті. Қаныш Имантайұлы бізге өзіміз шұғылданып жүрген ілім саласында көптеген сауалдар қойды, ақырында өзінің көкейкесті пікірімен бөлісті: қазақ даласының жан-жануар дүниесін түрлендіру, олардыың өсіп-өнуіне жағдай туғызу жайында өте қызықты, соны ойлар естідік. Филиал жетекшісі бізден балықты көптен аулау мүмкіндіктерін ойластырып, Қазақстан жеріндегі омыртқалы түз жануарларын әжетке пайдалану жолдарын қарастыруды да талап етті. Тағы бір әңгімелесу үстінде республика фаунасын түрлендіріп, өсімтал аңдарды көбейту, өзен-көлдерге кәсіптік балық тұқымдарын жіберу турасында да пікір алыстық. Қ.И. Сәтбаевқа зоология секторының қойдың жаңа түрі – арқар-меринос тұқымын шығару жөніндегі жұмысы өте-мөте ұнады. Қаныш Имантайұлы филиалға келген кезде бұл жұмыста үміт күттіргендей нәтижелер көріне бастаған. Ақырында ол бұл зерттеуді өз бақылауына алды. Арқар-мериностың алғашқы отары өрген Күрмекті базасы Қаныш Имантайұлы Сәтбаевтың ынтасымен құрылды, сол жерде қойдың жаңа түрін шығару сынағы жұртқа мәлім тамаша нәтижеге жетті.»</p>
+                
+                <p>Қаныш Имантайұлына ихтиологтар да жиі келетін болды. – Менің ата-бабамда балықшы атанып, қолына қармақ ұстаған кісі болмаған. Құдай басқа салған соң, амал не, балық кәсіпшілігі үшін де ұсыныстар әзірлеп, ғылыми кеңесші болуға тура келіп отыр, – деген әзілмен басталған әңгіме кейде бірер сағатқа созылады. Өйткені филиал жетекшісі өзінен көмек сұрап келген зерттеу жайында толығырақ білгісі келеді. Өз ойын тықпалап, қайтсем де орындатам деген емеурін аңғартпайды. Жасалып жатқан жұмыстың өмірлік маңызын бірақ қазымырлап сұрап, аса тиімді, қажет-ау дегеніне көбірек қадалып, ұнатқан істі жадында ұстап қалады.</p>
+                
+                <p>Сол жазда Іле бойына, Балқаш көлінің жағалауына бара жатқан зоологтар экспедициясы филиал жетекшісіне шақырылып, өзгеше тапсырма алып шықты. – Сол өңірге су тышқанын жіберсек қалай болады? Ойланып көріңіздерші... Меніңше, аса пайдалы жұмыс! Зоологтар байқап көруге уағда етті. Кейіннен бұл ұсыныс жылына әлденеше миллион сом таза кіріс әкелген игі шаруаға айналды. Бірер жылдан соң су тышқандары Балқаш пен Іле бойын ежелгі мекеніндей-ақ біржола жайлап алды. Бір күні химбиологтар келді. Жергілікті бір өсімдіктің тамырынан тері илейтін реагент жасап, арнаулы өндіріс ашуға мүмкіндік бар екен. Тек соны тері өңдейтін комбинаттардың бірінде тезірек сынау керек... Осылайша күн түнге ұласып, ай жылға жалғасып жатыр. Таң ата басталған қызмет (күн шыға төсектен тұру – Қаныш Имантайұлының өмір бойғы әдеті) кешке дейін бітпейді. Астана кеңселерінің, әсіресе жауапты қызметкерлердің түнде де қызмет істеуі – үйреншікті машық. Жұртпен бірге сапқа тұрып, әскери жаттығуға да барады. Противогаз, винтовка асынып, мезгіл-мезгіл әлденеше шақырымдық шеруге де шығып қояды. Өйткені әскери жаттығу, өзіңді әрқашанда дайындықта ұстау – барлық дені сау азаматтың борышы деп жарияланған...</p>
+                
+                <p>Филиал бастығының басты назары, әрине, геологиялық ғылымдар институтында (ҚазГҒИ) болған. Институт төңкерістен бұрын архиерейдің кеңсесі тұрған екі қабат шағын үйде, филиалдың секторлары да осында. Орын өте тар, ғылыми жұмыс түгілі, тізе бүгіп отыратын жер жоқ. Институт аталғанымен, бұл ұжымда сол кезде небәрі 25 ғылыми қызметкер бар-ды, оның төртеуі ғана ғылым кандидаты. Төрт сектор – геология, металдар, бейруда, гидрогеология бөлімдері және аналитикалық химия зертханасы жұмыс істейді. Бұған дейін құрамында мың қаралы кісі бар іздеушілер тобына жетекші болған іскер басшыға бұл сөз бе екен, ойнап отырып басқаратын мекеме. Бірақ олай болмады. Жұмысты мұнда да тыңнан бастауға тура келді – кадр әзірлеуден ғылыми жұмыс жүргізетін орын іздеуге шекті. Ең қиыны, институтты басқаруға үмітті болған кейбір ғылыми қызметкерлермен тіл табысу жүйкесін жұқартты: «Сіздің мына жұмысыңыздың пайдасы қандай?» десе-ақ, шамданған байғұс: «Бұл мәселені сіз түсінбейсіз» немесе кейбірі: «Қарапайым геологқа мұны бағдарлау қиын, ол үшін сізге теориялық дайындықтан өту керек...» деп, ғылыми атағы жоқтығын ешбір қымсынбай бетіне айтады. Қарсылықтың астыртын түрлері де көріне бастады. Қысқасы, қатардағы барлау орнынан келсе де, тісі шыққан, тиісті деңгейде жұмыс талап ететін басшы екендігін көрсетуге мәжбүр болды...</p>
+                
+                <p>Бір жолы институттың химия зертханасы жұмысты тым сылбыр істейтіндігі сөз болды. Директордың кабинетіне шақырылған химик: «Анау жоқ, мынау жоқ» дегеннен өзге жары­тымды жауап айта алмады. – Сіздің айтып тұрғаныңыз – жұмысқа жауап бермеудің айласы! Алматы сықылды үлкен қалада отырып, мұнша жоқты тілге тиек ету ұят емес пе? – деп оның шалғайынан алған Қаныш Имантайұлы Қарсақбай комбинатының химия зертханасының тәжірибесін әңгімелеп берген-ді. – Бір жылы қыста бүкіл Қарсақбайда анализ жасау бір грамм да спирт табылмады, жабдықтаушылар дер кезінде жеткізе алмай қалған. Зертхана меңгерушісі Иосиф Израилевич Гехт сіз құсап, «Жоққа не істеймін?» деп қол қусырып қарап отырған жоқ, комбинаттың қоймасын ақтарып, бірер жәшік техникалық лак тауып келді. Ақыры, зәру спиртті солардан қайта ағызып берді... Міне, көрдіңіз бе, қымбаттым, жұмысқа ынтасы бар адамдар осылай істейді. Ал сіз маған үшінші мәрте: «Пәленше реактив жоқ, түгенше жоқ! Егер тапқызып берсеңіз...» деп тұрсыз...</p>
+                
+                <p>– Олай болса зертхананы өзіңіз мақтаған Гехтқа басқартыңыз, ал мен ғылымда атақ-абыройы бар ғалыммын, сізге қолбала болып, жабдықтаушы-агент әрі химанализ жасаушы міндетін қоса атқара алмаймын. Сіздің айтып тұрғаныңыз – академия жүйесіне қиыспайтын ыңғайсыз талап, мұнда бәрі де сақадай сай тұруы керек... – деп, меңгеруші есікті қаттырақ жауып шығып кетеді. Амал қанша, ГҒИ-дағы санаулы ғылым кандидатының біріне қош демеске шарасы болмады. Оның орнына Қарсақбайдағы білгір химик И.И. Гехті шақырды. Ол келген соң институт зертханасының анализ жасау деңгейі шынайы академиялық деңгейге көтеріліп, барлау трестерінің тексерме жұмыстары мұқият және тез атқарылатын болды; соғыстан кейін Иосиф Израилевич диссертация қорғап, химия ғылымының кандидаты атағына ие болды...</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION: TASKS -->
+    <section id="tasks" class="page-section">
+        <div class="accordion-wrapper">
+            <div class="panel active" onclick="activatePanel(this)">
+                <div class="panel-title">Уақыт тынысы</div>
+                <div class="panel-content">
+                    <h3>1. Тарихи контекст</h3>
+                    <p>Мәтіндегі "дүрбелең уақыт" және "ине шаншар орын жоқ" тіркестері арқылы соғыс басталған кездегі халықтың жай-күйін қалай сипаттар едіңіз?</p>
+                    <textarea class="task-input" placeholder="Ойыңызды осында жазыңыз..."></textarea>
+                </div>
+            </div>
+            <div class="panel" onclick="activatePanel(this)">
+                <div class="panel-title">Мәселе мен Шешім</div>
+                <div class="panel-content">
+                    <h3>2. Ғылымдағы олқылықтар</h3>
+                    <p>Ғылым академиясы филиалындағы кемшіліктерді Сәтбаев қалай сынады? Оның сөзінің "самал желпігендей" әсер етуінің сыры неде?</p>
+                    <textarea class="task-input" placeholder="Ойыңызды осында жазыңыз..."></textarea>
+                </div>
+            </div>
+            <div class="panel" onclick="activatePanel(this)">
+                <div class="panel-title">Майданға жәрдем</div>
+                <div class="panel-content">
+                    <h3>3. Практикалық ғылым</h3>
+                    <p>Қаныш Сәтбаев неліктен іргелі зерттеулерді тоқтатып, нақты (дәрі-дәрмек, карта, аң аулау) істерге көшуді талап етті?</p>
+                    <textarea class="task-input" placeholder="Ойыңызды осында жазыңыз..."></textarea>
+                </div>
+            </div>
+            <div class="panel" onclick="activatePanel(this)">
+                <div class="panel-title">Тұлғалық қасиет</div>
+                <div class="panel-content">
+                    <h3>4. Басшылық болмысы</h3>
+                    <p>И. Гехттің зертханаға шақырылуы Сәтбаевтың адам тани білу және іскерлік қасиеттерін қалай ашады?</p>
+                    <textarea class="task-input" placeholder="Ойыңызды осында жазыңыз..."></textarea>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION: ARENA (JEOPARDY STYLE) -->
+    <section id="arena" class="page-section">
+        <div style="text-align: center; margin-bottom: 40px;">
+            <h2 style="font-family: 'Playfair Display'; color: var(--accent-gold); font-size: 42px;">Зияткерлік алаңы</h2>
+            <p style="color: var(--accent-gold-bright); margin-top: 10px;">(Медеу Сәрсеке деректі ғұмырнама романы бойынша)</p>
+        </div>
+
+        <div class="arena-grid-container">
+            <div class="category-headers">
+                <div class="cat-title">Ғылым</div>
+                <div class="cat-title">Тұлға</div>
+                <div class="cat-title">Дерек</div>
+                <div class="cat-title">География</div>
+            </div>
+            
+            <div class="jeopardy-grid">
+                <div class="grid-item" onclick="openGame('Пайдалы аң?', 'Су тышқаны (ондатра).', 'Ғылым')"><span class="points">100</span></div>
+                <div class="grid-item" onclick="openGame('Сәтбаевты кім шақырды?', 'Ғабдолла Бұзырбаев.', 'Тұлға')"><span class="points">100</span></div>
+                <div class="grid-item" onclick="openGame('Алматыға қай күні келді?', 'Шілденің біріне қараған түнде.', 'Дерек')"><span class="points">100</span></div>
+                <div class="grid-item" onclick="openGame('Арқар-меринос базасы?', 'Күрмекті базасы.', 'География')"><span class="points">100</span></div>
+
+                <div class="grid-item" onclick="openGame('Қойдың жаңа тұқымы?', 'Арқар-меринос.', 'Ғылым')"><span class="points">200</span></div>
+                <div class="grid-item" onclick="openGame('Білгір химик?', 'Иосиф Израилевич Гехт.', 'Тұлға')"><span class="points">200</span></div>
+                <div class="grid-item" onclick="openGame('Аспирант саны (қазақ)?', 'Екі адам (22-нің ішінде).', 'Дерек')"><span class="points">200</span></div>
+                <div class="grid-item" onclick="openGame('Су тышқаны мекені?', 'Балқаш пен Іле бойы.', 'География')"><span class="points">200</span></div>
+
+                <div class="grid-item" onclick="openGame('Ботаниктер ісі?', 'Дәрі-дәрмек өсімдіктерін зерттеу.', 'Ғылым')"><span class="points">300</span></div>
+                <div class="grid-item" onclick="openGame('Ресми бастығы?', 'Академик Григорьев.', 'Тұлға')"><span class="points">300</span></div>
+                <div class="grid-item" onclick="openGame('ҒА комиссия нәтижесі?', 'Қанағаттанғысыз (1940 ж).', 'Дерек')"><span class="points">300</span></div>
+                <div class="grid-item" onclick="openGame('Агротехниктер картасы?', 'Республика жерінің топырақ картасы.', 'География')"><span class="points">300</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MODAL -->
+    <div id="gameModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeGame()">&times;</span>
+            <div id="mCat" style="color: var(--accent-gold); letter-spacing: 2px; margin-bottom: 20px; font-weight: bold;"></div>
+            <div id="mQue" class="modal-q"></div>
+            <button class="ans-btn" onclick="showAns()">Жауапты көрсету</button>
+            <div id="mAns" class="ans-box"></div>
+        </div>
+    </div>
+
+    <script>
+        const container = document.getElementById('particles-js');
+        const popup = document.getElementById('sentence-popup');
+        const symbols = ['●', '▲', '◆', 'H₂O', 'Au', 'Cu', '⬡', 'Fe', 'Si'];
+        const epithets = ['кемеңгер ғалым', 'ұлт мақтанышы', 'бірегей ойшыл', 'кемеңгер тұлға', 'білікті геолог', 'академик', 'дарынды инженер', 'ұлы реформатор', 'ардақты ұстаз', 'асыл азамат'];
+        
+        let popupTimeout;
+
+        // Background Particles
+        for (let i = 0; i < 40; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            const size = Math.random() * 8 + 4;
+            p.style.width = size + 'px';
+            p.style.height = size + 'px';
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.top = Math.random() * 100 + 'vh';
+            p.style.animationDuration = (Math.random() * 15 + 15) + 's';
+            p.style.animationDelay = (Math.random() * 10) + 's';
+            if(Math.random() > 0.7) {
+                p.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                p.style.background = 'none';
+                p.style.fontSize = (size + 4) + 'px';
+                p.style.color = 'var(--accent-gold)';
+                p.style.opacity = '0.15';
+            }
+            container.appendChild(p);
+        }
+
+        // Floating Word Creation
+        function createWord() {
+            const w = document.createElement('div');
+            w.className = 'floating-word';
+            const wordText = epithets[Math.floor(Math.random() * epithets.length)];
+            w.innerText = wordText;
+            const fontSize = Math.random() * 10 + 18;
+            w.style.fontSize = fontSize + 'px';
+            w.style.left = Math.random() * 90 + 'vw';
+            w.style.animationDuration = (Math.random() * 15 + 15) + 's';
+            w.onclick = () => showSentence(wordText);
+            container.appendChild(w);
+            
+            setTimeout(() => { w.remove(); createWord(); }, 30000);
+        }
+
+        for (let i = 0; i < 15; i++) {
+            setTimeout(createWord, i * 2000);
+        }
+
+        function showSentence(word) {
+            clearTimeout(popupTimeout);
+            popup.innerText = "Қаныш Сәтбаев — " + word + ".";
+            popup.style.opacity = "1";
+            
+            popupTimeout = setTimeout(() => {
+                popup.style.opacity = "0";
+            }, 3000);
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function activatePanel(panel) {
+            document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+            panel.classList.add('active');
+        }
+
+        let currentAns = "";
+        function openGame(q, a, cat) {
+            document.getElementById('mQue').innerText = q;
+            document.getElementById('mCat').innerText = cat;
+            currentAns = a;
+            document.getElementById('mAns').style.display = 'none';
+            document.getElementById('gameModal').style.display = 'flex';
+        }
+
+        function showAns() {
+            const b = document.getElementById('mAns');
+            b.innerText = "Дұрыс жауап: " + currentAns;
+            b.style.display = 'block';
+        }
+
+        function closeGame() { document.getElementById('gameModal').style.display = 'none'; }
+        window.onclick = function(e) { if(e.target == document.getElementById('gameModal')) closeGame(); }
+    </script>
+</body>
+</html>
